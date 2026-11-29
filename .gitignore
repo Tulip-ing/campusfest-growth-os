@@ -30,3 +30,18 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private reference material, local secrets and Supabase link state
+.env*
+!.env.example
+supabase/.temp/
+data/
+reference/
+*.xlsx
+*.csv
+*.pptx
+*.pdf
+*.zip
+
+node_modules.interrupted/
+.vercel/
