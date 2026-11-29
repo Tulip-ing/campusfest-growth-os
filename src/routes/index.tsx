@@ -1,3 +1,4 @@
+import { useScenarioEvidence } from "@/lib/growth-os/scenario-api";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, ArrowUpRight, Building2, CalendarDays, Users, Wallet } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -31,12 +32,14 @@ export const Route = createFileRoute("/")({
 });
 
 function ExecutiveOverviewPage() {
-  const { mode, campaigns } = useGrowthOs();
+  const { mode, campaigns, planningStatus } = useGrowthOs();
+  const scenario = useScenarioEvidence(mode === "planning_delhi");
 
   if (mode === "historical_2025") {
     return <HistoricalEmptyState sectionName="Executive Overview" />;
   }
 
+  if (planningStatus) return <p role="status">{planningStatus}</p>;
   const summary = computeCampaignSummary(
     campaigns,
     PLANNING_ASSUMPTIONS.reserveInr,
@@ -55,7 +58,7 @@ function ExecutiveOverviewPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-gold">
-            New Delhi Festival Planning · Assumptions Model
+            New Delhi Festival Planning Â· Assumptions Model
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Executive Overview
@@ -70,6 +73,16 @@ function ExecutiveOverviewPage() {
         </div>
       </div>
 
+      <Card>
+        <CardHeader><CardTitle className="text-base">Historical evidence check</CardTitle><CardDescription>DERIVED · Historical source vs New Delhi assumptions</CardDescription></CardHeader>
+        <CardContent className="space-y-3">
+          {scenario.status && <p role="status" className="text-sm">{scenario.status}</p>}
+          {scenario.evidence.map((entry) => (
+            <div key={entry.check_key} className="text-sm"><strong>{entry.label}</strong><p className="text-muted-foreground">{entry.note}</p></div>
+          ))}
+        </CardContent>
+      </Card>
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -78,11 +91,11 @@ function ExecutiveOverviewPage() {
           </CardHeader>
           <CardContent>
             <div className="font-mono text-2xl font-semibold tabular-nums">
-              {formatNumber(PLANNING_ASSUMPTIONS.baseAttendance)}
+              {scenario.base ? formatNumber(scenario.base.attendees) : "Awaiting data"}
               <span className="ml-1.5 text-sm font-normal text-muted-foreground">base</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Stretch {formatNumber(PLANNING_ASSUMPTIONS.stretchAttendance)} (+
+              Stretch {scenario.stretch ? formatNumber(scenario.stretch.attendees) : "Awaiting data"} (+
               {formatNumber(summary.conditionalStretchUpside)} conditional upside)
             </p>
           </CardContent>
@@ -132,7 +145,7 @@ function ExecutiveOverviewPage() {
               <span className="ml-1.5 text-sm font-normal text-muted-foreground">ambassadors</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {PLANNING_ASSUMPTIONS.coreStaff} core staff · {PLANNING_ASSUMPTIONS.institutionsLabel}{" "}
+              {PLANNING_ASSUMPTIONS.coreStaff} core staff Â· {PLANNING_ASSUMPTIONS.institutionsLabel}{" "}
               institutions
             </p>
           </CardContent>

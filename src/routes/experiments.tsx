@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EXPERIMENT_RULES } from "@/lib/growth-os/constants";
-import { evaluateExperimentDecision } from "@/lib/growth-os/metrics";
+import { experimentIds, ObservationForm, useObservations } from "@/components/growth-os/observations";
 import { useGrowthOs } from "@/lib/growth-os/store";
 
 export const Route = createFileRoute("/experiments")({
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/experiments")({
 
 function ExperimentsPage() {
   const { mode } = useGrowthOs();
+  const observations = useObservations(mode === "planning_delhi");
 
   if (mode === "historical_2025") {
     return <HistoricalEmptyState sectionName="Experiment Decision Center" />;
@@ -48,7 +49,7 @@ function ExperimentsPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-gold">
-            Configured Gate Thresholds · Zero Fabricated Results
+            Configured Gate Thresholds Â· Zero Fabricated Results
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
             Experiment Decision Center
@@ -56,20 +57,19 @@ function ExperimentsPage() {
         </div>
         <Badge variant="outline" className="w-fit border-border bg-muted text-muted-foreground">
           <Clock className="mr-1.5 h-3.5 w-3.5" />
-          0 / {EXPERIMENT_RULES.length} Observations Logged
+          {observations.count} / {EXPERIMENT_RULES.length} Experiments with observations
         </Badge>
       </div>
 
       <Alert>
         <ShieldAlert className="h-4 w-4" />
-        <AlertTitle className="text-sm font-semibold">Configured Rules Only</AlertTitle>
+        <AlertTitle className="text-sm font-semibold">Evidence and decision gates</AlertTitle>
         <AlertDescription className="text-xs text-muted-foreground">
-          Thresholds below reflect the pre-launch decision gates from the case plan. Decision states
-          remain &ldquo;Awaiting Observations&rdquo; until real campaign telemetry is ingested—no
-          simulated or fabricated experiment results are displayed.
+          Configured gates come from the growth plan. Enter measured values or explicitly label a practice run as SIMULATED.
         </AlertDescription>
       </Alert>
 
+      {observations.status ? <p role="status">{observations.status}</p> : <ObservationForm onSaved={observations.refresh} />}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Decision Gate Schedule</CardTitle>
@@ -89,8 +89,9 @@ function ExperimentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {EXPERIMENT_RULES.map((rule) => {
-                const state = evaluateExperimentDecision(rule, null);
+              {EXPERIMENT_RULES.map((rule, index) => {
+                const result = observations.evaluation(experimentIds[index]!);
+                const state = result.status;
                 return (
                   <TableRow key={rule.id}>
                     <TableCell className="font-mono text-xs font-semibold">
@@ -118,8 +119,9 @@ function ExperimentsPage() {
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline" className="bg-muted/60 text-muted-foreground">
-                        {state === "awaiting_data" ? "Awaiting Observations" : state}
+                        {state === "awaiting_data" ? "Awaiting data" : state}
                       </Badge>
+                      <p className="mt-1 text-xs">{result.data_class === "simulated_demo" ? "SIMULATED · " : result.data_class ? "WORKING · " : ""}{result.reasons.join(" ")}</p>
                     </TableCell>
                   </TableRow>
                 );

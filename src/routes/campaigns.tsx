@@ -59,7 +59,7 @@ export const Route = createFileRoute("/campaigns")({
 type SortKey = "riceScore" | "allocationInr" | "netIncrementalAttendance";
 
 function CampaignsPage() {
-  const { mode, campaigns, updateCampaign, resetCampaigns } = useGrowthOs();
+  const { mode, planningStatus, campaigns, updateCampaign, resetCampaigns } = useGrowthOs();
   const [sortKey, setSortKey] = useState<SortKey>("riceScore");
   const [sortDir, setSortDir] = useState<"desc" | "asc">("desc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -79,6 +79,8 @@ function CampaignsPage() {
     return <HistoricalEmptyState sectionName="Campaigns" />;
   }
 
+  if (planningStatus) return <p role="status">{planningStatus}</p>;
+
   const summary = computeCampaignSummary(
     campaigns,
     PLANNING_ASSUMPTIONS.reserveInr,
@@ -94,16 +96,14 @@ function CampaignsPage() {
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing) return;
     if (editing.allocationInr < 0 || editing.netIncrementalAttendance < 0 || editing.riceScore < 0) {
       toast.error("Values must be zero or positive.");
       return;
     }
-    updateCampaign(editing);
-    setEditing(null);
-    toast.success("Campaign updated in temporary local state.");
+    if (await updateCampaign(editing)) setEditing(null);
   };
 
   return (
@@ -111,7 +111,7 @@ function CampaignsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-gold">
-            Portfolio Plan · Temporary Local State
+            New Delhi · ASSUMPTION / WORKING
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Campaigns</h1>
         </div>
@@ -131,10 +131,7 @@ function CampaignsPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              resetCampaigns();
-              toast.info("Restored baseline case study campaign assumptions.");
-            }}
+            onClick={() => void resetCampaigns()}
           >
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
             Reset Defaults
@@ -222,8 +219,8 @@ function CampaignsPage() {
                   <TableCell>
                     <div className="font-medium">{c.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {c.targetSegment} · {c.owner}
-                      {c.conditionalNote ? ` · ${c.conditionalNote}` : ""}
+                      {c.targetSegment} Â· {c.owner}
+                      {c.conditionalNote ? ` Â· ${c.conditionalNote}` : ""}
                     </div>
                   </TableCell>
                   <TableCell>

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { INITIAL_CAMPAIGNS } from "./constants";
+import { createContext, useEffect, useContext, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { changeTaskStatus, createTask, readPlanningWorkspace, removeTask, restoreCampaigns, saveCampaign } from "./planning-api";
 import type {
   CampaignPlan,
   GrowthTask,
@@ -11,13 +12,15 @@ import type {
 interface GrowthOsContextValue {
   mode: WorkspaceMode;
   setMode: (mode: WorkspaceMode) => void;
+  planningStatus: string | null;
+  refreshPlanning: () => void;
   campaigns: CampaignPlan[];
-  updateCampaign: (updated: CampaignPlan) => void;
-  resetCampaigns: () => void;
+  updateCampaign: (updated: CampaignPlan) => Promise<boolean>;
+  resetCampaigns: () => Promise<boolean>;
   tasks: GrowthTask[];
-  addTask: (task: Omit<GrowthTask, "id">) => void;
-  updateTaskStatus: (id: string, status: TaskStatus) => void;
-  deleteTask: (id: string) => void;
+  addTask: (task: Omit<GrowthTask, "id">) => Promise<boolean>;
+  updateTaskStatus: (id: string, status: TaskStatus) => Promise<boolean>;
+  deleteTask: (id: string) => Promise<boolean>;
   historicalImport: HistoricalImportState;
   stageHistoricalFile: (fileName: string, fileSizeBytes: number) => void;
   clearStagedFile: () => void;
@@ -27,7 +30,7 @@ const GrowthOsContext = createContext<GrowthOsContextValue | null>(null);
 
 export function GrowthOsProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<WorkspaceMode>("planning_delhi");
-  const [campaigns, setCampaigns] = useState<CampaignPlan[]>(INITIAL_CAMPAIGNS);
+  const [campaigns, setCampaigns] = useState<CampaignPlan[]>([]);
   const [tasks, setTasks] = useState<GrowthTask[]>([]);
   const [historicalImport, setHistoricalImport] = useState<HistoricalImportState>({
     imported: false,
@@ -35,26 +38,41 @@ export function GrowthOsProvider({ children }: { children: ReactNode }) {
     selectedFileSizeBytes: null,
   });
 
-  const updateCampaign = (updated: CampaignPlan) => {
-    setCampaigns((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-  };
+  const [planningStatus, setPlanningStatus] = useState<string | null>("Loading planning workspace…");
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    readPlanningWorkspace().then(
+      ({ campaigns, tasks }) => {
+        if (!active) return;
+        setCampaigns(campaigns);
+        setTasks(tasks);
+        setPlanningStatus(null);
+      },
+      (error: unknown) => {
+        if (active) setPlanningStatus(error instanceof Error ? error.message : "Planning data is unavailable.");
+      },
+    );
+    return () => { active = false; };
+  }, [revision]);
 
-  const resetCampaigns = () => {
-    setCampaigns(INITIAL_CAMPAIGNS);
-  };
+  async function mutate(action: () => Promise<unknown>, label: string) {
+    try {
+      await action();
+      setRevision((n) => n + 1);
+      toast.success(label);
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The change could not be saved.");
+      return false;
+    }
+  }
 
-  const addTask = (task: Omit<GrowthTask, "id">) => {
-    const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    setTasks((prev) => [{ ...task, id }, ...prev]);
-  };
-
-  const updateTaskStatus = (id: string, status: TaskStatus) => {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
-  };
-
-  const deleteTask = (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-  };
+  const updateCampaign = (updated: CampaignPlan) => mutate(() => saveCampaign(updated), "Campaign saved.");
+  const resetCampaigns = () => mutate(restoreCampaigns, "Baseline campaign assumptions restored.");
+  const addTask = (task: Omit<GrowthTask, "id">) => mutate(() => createTask(task), "Task saved.");
+  const updateTaskStatus = (id: string, status: TaskStatus) => mutate(() => changeTaskStatus(id, status), "Task status saved.");
+  const deleteTask = (id: string) => mutate(() => removeTask(id), "Task removed.");
 
   const stageHistoricalFile = (fileName: string, fileSizeBytes: number) => {
     setHistoricalImport({
@@ -77,6 +95,8 @@ export function GrowthOsProvider({ children }: { children: ReactNode }) {
       value={{
         mode,
         setMode,
+        planningStatus,
+        refreshPlanning: () => setRevision((n) => n + 1),
         campaigns,
         updateCampaign,
         resetCampaigns,

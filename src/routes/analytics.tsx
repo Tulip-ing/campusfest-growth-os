@@ -1,3 +1,4 @@
+import { useScenarioEvidence } from "@/lib/growth-os/scenario-api";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Bar,
@@ -57,38 +58,40 @@ const SEGMENT_COLORS = [
 
 function AnalyticsPage() {
   const { mode } = useGrowthOs();
+  const { base, stretch, status } = useScenarioEvidence(mode === "planning_delhi");
 
   if (mode === "historical_2025") {
     return <HistoricalEmptyState sectionName="Funnel & Audience Analytics" />;
   }
 
+  if (!base || !stretch) return <p role="status">{status || "Awaiting scenario data."}</p>;
   const baseReachToReg = (
-    (PLANNING_ASSUMPTIONS.baseRegistrations / PLANNING_ASSUMPTIONS.baseReach) *
+    (base.registrations / base.unique_reach) *
     100
   ).toFixed(2);
   const stretchReachToReg = (
-    (PLANNING_ASSUMPTIONS.stretchRegistrations / PLANNING_ASSUMPTIONS.stretchReach) *
+    (stretch.registrations / stretch.unique_reach) *
     100
   ).toFixed(2);
   const baseRegToAttend = (
-    (PLANNING_ASSUMPTIONS.baseAttendance / PLANNING_ASSUMPTIONS.baseRegistrations) *
+    (base.attendees / base.registrations) *
     100
   ).toFixed(1);
   const stretchRegToAttend = (
-    (PLANNING_ASSUMPTIONS.stretchAttendance / PLANNING_ASSUMPTIONS.stretchRegistrations) *
+    (stretch.attendees / stretch.registrations) *
     100
   ).toFixed(1);
 
   const funnelChartData = [
     {
       stage: "Registrations",
-      Base: PLANNING_ASSUMPTIONS.baseRegistrations,
-      Stretch: PLANNING_ASSUMPTIONS.stretchRegistrations,
+      Base: base.registrations,
+      Stretch: stretch.registrations,
     },
     {
       stage: "Attendance",
-      Base: PLANNING_ASSUMPTIONS.baseAttendance,
-      Stretch: PLANNING_ASSUMPTIONS.stretchAttendance,
+      Base: base.attendees,
+      Stretch: stretch.attendees,
     },
   ];
 
@@ -96,7 +99,7 @@ function AnalyticsPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-medium uppercase tracking-wider text-gold">
-          Planning Assumptions · Acquisition & Mix
+          Planning Assumptions Â· Acquisition & Mix
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
           Funnel & Audience Analytics
@@ -109,8 +112,8 @@ function AnalyticsPage() {
             <CardDescription>Planned Reach (Base / Stretch)</CardDescription>
           </CardHeader>
           <CardContent className="font-mono text-lg font-semibold tabular-nums">
-            {formatNumber(PLANNING_ASSUMPTIONS.baseReach)} /{" "}
-            {formatNumber(PLANNING_ASSUMPTIONS.stretchReach)}
+            {formatNumber(base.unique_reach)} /{" "}
+            {formatNumber(stretch.unique_reach)}
           </CardContent>
         </Card>
         <Card>
@@ -118,8 +121,8 @@ function AnalyticsPage() {
             <CardDescription>Planned Registrations</CardDescription>
           </CardHeader>
           <CardContent className="font-mono text-lg font-semibold tabular-nums">
-            {formatNumber(PLANNING_ASSUMPTIONS.baseRegistrations)} /{" "}
-            {formatNumber(PLANNING_ASSUMPTIONS.stretchRegistrations)}
+            {formatNumber(base.registrations)} /{" "}
+            {formatNumber(stretch.registrations)}
           </CardContent>
         </Card>
         <Card>
@@ -242,10 +245,10 @@ function AnalyticsPage() {
                   </TableCell>
                   <TableCell className="text-right font-mono tabular-nums">{seg.sharePct}%</TableCell>
                   <TableCell className="text-right font-mono tabular-nums">
-                    {formatNumber((PLANNING_ASSUMPTIONS.baseAttendance * seg.sharePct) / 100)}
+                    {formatNumber((base.attendees * seg.sharePct) / 100)}
                   </TableCell>
                   <TableCell className="text-right font-mono tabular-nums">
-                    {formatNumber((PLANNING_ASSUMPTIONS.stretchAttendance * seg.sharePct) / 100)}
+                    {formatNumber((stretch.attendees * seg.sharePct) / 100)}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">{seg.notes}</TableCell>
                 </TableRow>

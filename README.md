@@ -1,24 +1,32 @@
-# Festival Funnel Studio
+# CampusFest Growth OS
 
-Create a full-stack TypeScript React Tailwind shadcn/ui application named "CampusFest Growth OS" for a RISA Labs Growth APM case study. Initial milestone: polished functional application shell and interactive planning dashboard, DO NOT invent historical actual metrics or claim any database imported. Branding: premium institutional navy #14243b, gold #b18b39, white, near-black, airy spacious cards, compact data tables, accessible contrast, highly polished enterprise UI. Responsive desktop-first with sidebar, top bar, global mode selector for Historical CampusFest 2025 (no data imported yet, show honest empty state and upload prompt) and New Delhi Festival Planning (clearly labeled assumptions). Sections/routes: Executive Overview, Funnel & Audience Analytics, Campaigns, Experiment Decision Center, Budget & Scenario Planner, Task Manager, AI Growth Copilot (initially clearly marked integration pending; do not fake working AI). Planning assumptions: 8 weeks marketing, 2-day festival, marketing budget INR 300000, 4000 base attendance, 6000 stretch, base reach 140000 registrations 7460, stretch reach 180000 registrations 11250, peak venue capacity 3500, two-day estimated maximum 7000 subject to turnover, 20 core staff, 100 ambassadors, 50+ institutions. Five proposed campaigns: Discounted large-group passes allocation INR 85000 net incremental attendance +700 RICE 297.5; Inter-college showdown INR 75000 +480 RICE 192; Sponsor-backed national star INR 40000 +380 RICE 68.4 (conditional sponsorship and venue approval); School-to-campus morning INR 35000 +270 RICE 63; Comedy and food trail INR 25000 +170 RICE 51. Reserve INR 40000. Interpret +2000 sum as stretch upside *conditional* on all five initiatives succeeding, and avoid reporting as confirmed attainment or adding uplift twice. Caution ₹300k budget encompasses the entire plan; base-case funding attribution is not fully established. Ensure the planner makes assumptions explicit. Campaigns page with plans and edit dialogs (local client state okay for shell only, label temporary), focus on useful functional affordances, route navigation, accessible tables, sorting/filtering where possible, and polished empty state for historical. Experiment page show *configured* thresholds from case, not actual observed results: group passes W2 scale lift >=15% AND cost/extra seat <=40; showdown W2 >=30 teams; star W3 >=25% RSVP uplift AND sponsorship and entry approvals; school morning W3 >=100 confirmed seats with consent; comedy W6 >=120 RSVPs AND <=35 cost/RSVP. Only show decision state if observations exist; no fabricated experiment results. Task page initially empty but allow add/update tasks locally and note persistence pending database. AI page must honestly indicate no integration yet; illustrate suggested questions without fake answers. Use reusable typed data contracts and a consistent shared metric engine design to prepare for next milestone Supabase PostgreSQL and original XLSX import. No auto deployment. Build attractive chart components and good interactions without inventing historical evidence. User's uploaded PowerPoint is reference: target segmentation School 25%, College 45%, young pros 20%, working adults 7%, mature adults 3%; segment priorities college highest; school/young pros high. User can continue data integration later.
+CampusFest Growth OS extends the existing Lovable frontend for RISA Labs Challenge A. It treats the fictional CampusFest 2025 source and the proposed New Delhi festival as separate workspaces.
 
-This project was built with [Lovable](https://lovable.dev).
+## Run locally
 
-## Build with Lovable
+Use Node.js 22 or newer. On Windows run `npm.cmd ci`, then `npm.cmd run dev`. Copy `.env.example` to `.env.local` and set the project's browser-safe publishable key. The historical workspace reports when the import is unavailable. Planning writes require an authenticated session. Supabase anonymous sign-in can create one automatically for reviewers.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f4ae79f3-6ba9-4b4f-8900-d81fe1ed28a7).
+## Architecture and provenance
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- The original workbook is a private reference. The browser reads only aggregate RPCs. SQL removes duplicate stable IDs, applies Asia/Kolkata end-of-day cutoffs, and counts distinct external people.
+- Campaign attribution is first-touch. The data has no reliable demographic mix, deduplicated platform reach, causal counterfactual or exit events. Historical occupancy therefore cannot be derived.
+- The New Delhi plan seeds 4,000 and 6,000 attendee forecasts, five campaign ideas and the ₹300,000 budget from the assignment strategy. Campaign edits, tasks and observations belong to the current session. Practice observations are visibly labelled SIMULATED.
+- The historical evidence comparison keeps unresolved assumptions visible, including shared use of the ₹300,000 cap, the group-pass activation-cost mismatch, conditional artist funding and the distinction between daily turnout and concurrent occupancy.
+- Copilot reads aggregates and session-scoped planning records through whitelisted tools. Gemini credentials stay in server-side Supabase secrets. Confirmations run in one database transaction and use stored proposals. Missing or rate-limited model configuration shows a service status.
 
-## Development
+## Private import and deployment
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Run the linked migration dry run first. Apply migrations only after authorisation. For the linked CLI, use `scripts/prepare-historical-import.py` to produce a private SQL file outside the repository and import it with the authorised linked CLI. The alternative Windows script `scripts/import-historical.ps1` uses psql and the private `DATABASE_URL`. It refuses an existing historical import and rolls back if any verification check fails. Verify roles through the project and the local harness.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+Set `GEMINI_API_KEY` and `GEMINI_MODEL` as Edge Function secrets after selecting a model available to the project. `GEMINI_FALLBACK_MODEL` is optional. Deploy the `copilot` function only after approval. The function verifies the caller's Supabase token.
+
+On Vercel, add only the Vite public Supabase values and build the project. The Vercel environment chooses the Nitro Vercel adapter, which emits routes for direct navigation. Add the approved deployment domain to Supabase Auth configuration. Keep server keys out of Vercel client variables and the repository.
+
+## Checks
+
+- `npm.cmd run build` and `npm.cmd test`
+- `npx.cmd --no-install tsc --noEmit`
+- `npm.cmd exec -- tsx --test tests/backend/agent.test.ts tests/backend/experiments.test.ts tests/backend/whatif_limits.test.ts`
+- `node tests/backend/postgres.mjs <private-historical-csv-directory>`
+
+The PostgreSQL harness loads the supplied migrations into an isolated local instance, imports the CSVs, runs the historical assertions and checks session isolation and repeat approvals. It does not change Supabase.

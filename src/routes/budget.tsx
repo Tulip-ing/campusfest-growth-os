@@ -35,10 +35,9 @@ export const Route = createFileRoute("/budget")({
 });
 
 function BudgetScenarioPage() {
-  const { mode, campaigns } = useGrowthOs();
-  const [activeIds, setActiveIds] = useState<Set<string>>(
-    () => new Set(campaigns.map((c) => c.id)),
-  );
+  const { mode, campaigns, planningStatus } = useGrowthOs();
+  const [selection, setActiveIds] = useState<Set<string> | null>(null);
+  const activeIds = selection ?? new Set(campaigns.map((campaign) => campaign.id));
   const [realizationPct, setRealizationPct] = useState<number>(100);
   const [reserveInr, setReserveInr] = useState<number>(PLANNING_ASSUMPTIONS.reserveInr);
 
@@ -46,6 +45,7 @@ function BudgetScenarioPage() {
     return <HistoricalEmptyState sectionName="Budget & Scenario Planner" />;
   }
 
+  if (planningStatus) return <p role="status">{planningStatus}</p>;
   const projection = computeScenarioProjection(
     PLANNING_ASSUMPTIONS,
     campaigns,
@@ -61,7 +61,7 @@ function BudgetScenarioPage() {
 
   const toggleCampaign = (id: string) => {
     setActiveIds((prev) => {
-      const next = new Set(prev);
+      const next = new Set(prev ?? activeIds);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
@@ -104,7 +104,7 @@ function BudgetScenarioPage() {
           <CardHeader>
             <CardTitle className="text-base">Scenario Controls</CardTitle>
             <CardDescription>
-              Toggle initiatives and adjust conditional uplift realization (0–100%)
+              Toggle initiatives and adjust conditional uplift realization (0â€“100%)
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -125,8 +125,8 @@ function BudgetScenarioPage() {
                       <div>
                         <div className="text-sm font-medium">{c.name}</div>
                         <div className="text-xs text-muted-foreground">
-                          RICE {c.riceScore} · Gate {c.gateWeek}
-                          {c.conditionalNote ? ` · ${c.conditionalNote}` : ""}
+                          RICE {c.riceScore} Â· Gate {c.gateWeek}
+                          {c.conditionalNote ? ` Â· ${c.conditionalNote}` : ""}
                         </div>
                       </div>
                     </div>

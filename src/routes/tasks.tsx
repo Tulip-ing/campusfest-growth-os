@@ -53,7 +53,7 @@ const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
 };
 
 function TasksPage() {
-  const { tasks, addTask, updateTaskStatus, deleteTask } = useGrowthOs();
+  const { planningStatus, tasks, addTask, updateTaskStatus, deleteTask } = useGrowthOs();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | TaskStatus>("all");
   const [title, setTitle] = useState("");
@@ -61,25 +61,28 @@ function TasksPage() {
   const [dueWeek, setDueWeek] = useState("W2");
   const [priority, setPriority] = useState<TaskPriority>("High");
 
+  if (planningStatus) return <p role="status">{planningStatus}</p>;
+
   const visibleTasks = filter === "all" ? tasks : tasks.filter((t) => t.status === filter);
 
-  const handleCreate = (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = title.trim();
     if (!trimmed) {
       toast.error("Task title is required.");
       return;
     }
-    addTask({
+    const saved = await addTask({
       title: trimmed,
       owner: owner.trim() || "Unassigned",
       dueWeek,
       priority,
       status: "todo",
     });
+    if (!saved) return;
     setTitle("");
     setOpen(false);
-    toast.success("Task added to local session state.");
+
   };
 
   return (
@@ -87,7 +90,7 @@ function TasksPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-gold">
-            Execution Tracker · Local Session Only (DB Pending)
+            New Delhi · WORKING
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">Task Manager</h1>
         </div>
@@ -231,7 +234,7 @@ function TasksPage() {
                       {task.title}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {task.owner} · Due {task.dueWeek}
+                      {task.owner} Â· Due {task.dueWeek}
                     </div>
                   </div>
                 </div>
