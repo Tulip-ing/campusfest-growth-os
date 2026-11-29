@@ -42,10 +42,10 @@ end $$;
                     raise ValueError(f'Invalid CSV row in {table}')
                 for start in range(0, len(rows), 500):
                     block = rows[start:start + 500]
-                    sql.write(f"insert into hist.{table} ({','.join(columns)}) values\n")
+                    sql.write(f"-- campusfest-verified-import-batch\ninsert into hist.{table} ({','.join(columns)}) values\n")
                     sql.write(',\n'.join('(' + ','.join(map(quote, row)) + ')' for row in block))
                     sql.write(';\n')
-        sql.write('create temporary table import_verification as\n' + verification)
+        sql.write('-- campusfest-verified-import-batch\ncreate temporary table import_verification as\n' + verification)
         sql.write('''
 do $$ begin
   if exists (select from import_verification where result <> 'PASS') then

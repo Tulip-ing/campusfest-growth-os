@@ -18,7 +18,10 @@ try {
     await db.exec((await readFile(join("supabase/migrations", file), "utf8")).replace(/^\uFEFF/, ""));
     console.log("Applied locally:", file);
   }
-  if (process.argv[3]) await db.exec(await readFile(process.argv[3], "utf8"));
+  if (process.argv[3]) {
+    const statements = (await readFile(process.argv[3], "utf8")).split("\n-- campusfest-verified-import-batch\n");
+    for (const statement of statements) await db.exec(statement);
+  }
   else for (const table of ["read_me","field_guide","event","targets","campaigns","people",
     "daily_marketing","interest_engagement","registrations","registration_history","check_ins"]) {
     const contents = await readFile(join(dataDir, table + ".csv"));

@@ -23,3 +23,6 @@
 - The linked Supabase dry run lists four migrations. No hosted write has occurred. Approval is pending.
 - Added a private transactional SQL import generator for the linked Supabase CLI so the PowerShell psql path is optional.
 - TypeScript checking and seven frontend tests passed after integration. The Vercel build produced its function and static files. A local SSR smoke test returned HTTP 200 on all seven routes. No live Gemini or hosted browser/network result is claimed.
+
+- The generated private SQL import ran successfully in local PostgreSQL and passed the same 27 checks. Deno type-checking passed on the actual Edge Function entry file.
+- Local application and backend changes are committed. The generated route-tree file may appear modified due only to Windows line endings.
