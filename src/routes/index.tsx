@@ -58,7 +58,7 @@ function ExecutiveOverviewPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-gold">
-            New Delhi Festival Planning Â· Assumptions Model
+            New Delhi Festival Planning · Assumptions Model
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Executive Overview
@@ -145,7 +145,7 @@ function ExecutiveOverviewPage() {
               <span className="ml-1.5 text-sm font-normal text-muted-foreground">ambassadors</span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              {PLANNING_ASSUMPTIONS.coreStaff} core staff Â· {PLANNING_ASSUMPTIONS.institutionsLabel}{" "}
+              {PLANNING_ASSUMPTIONS.coreStaff} core staff · {PLANNING_ASSUMPTIONS.institutionsLabel}{" "}
               institutions
             </p>
           </CardContent>
@@ -226,7 +226,7 @@ function ExecutiveOverviewPage() {
               { to: "/analytics" as const, label: "Funnel & Audience", desc: "Base vs stretch funnel & 5 segments" },
               { to: "/experiments" as const, label: "Experiment Center", desc: "W2, W3 & W6 configured gate rules" },
               { to: "/budget" as const, label: "Budget & Scenarios", desc: "Interactive INR 300k allocation simulator" },
-              { to: "/tasks" as const, label: "Task Manager", desc: "Local execution tracker (DB pending)" },
+              { to: "/tasks" as const, label: "Task Manager", desc: "Private execution tracker" },
             ].map((item) => (
               <Link
                 key={item.to}

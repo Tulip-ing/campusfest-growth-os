@@ -32,12 +32,12 @@ export const Route = createFileRoute("/tasks")({
       { title: "Task Manager — CampusFest Growth OS" },
       {
         name: "description",
-        content: "Local execution task tracker for CampusFest Growth OS (database persistence pending).",
+        content: "Private execution task tracker for CampusFest Growth OS.",
       },
       { property: "og:title", content: "Task Manager — CampusFest Growth OS" },
       {
         property: "og:description",
-        content: "Local execution task tracker for CampusFest Growth OS (database persistence pending).",
+        content: "Private execution task tracker for CampusFest Growth OS.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -119,7 +119,7 @@ function TasksPage() {
               <DialogHeader>
                 <DialogTitle>New Execution Task</DialogTitle>
                 <DialogDescription>
-                  Stored in temporary browser state until PostgreSQL persistence is enabled.
+                  Tasks are saved to your private New Delhi planning workspace.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleCreate} className="space-y-4">
@@ -234,7 +234,7 @@ function TasksPage() {
                       {task.title}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {task.owner} Â· Due {task.dueWeek}
+                      {task.owner} · Due {task.dueWeek}
                     </div>
                   </div>
                 </div>

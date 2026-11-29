@@ -26,3 +26,12 @@
 
 - The generated private SQL import ran successfully in local PostgreSQL and passed the same 27 checks. Deno type-checking passed on the actual Edge Function entry file.
 - Local application and backend changes are committed. The generated route-tree file may appear modified due only to Windows line endings.
+
+## Hosted Supabase verification
+
+- Approved migrations 20261201000001 through 20261201000004 applied to qgzbhqksreftpyttptyg. Linked migration history matches local.
+- Single-file upload was rejected at the management API request limit. Imported all 11 tables through private idempotent staging batches and a transactional verified merge. Query statistics and a transaction-local planner adjustment prevented a verification timeout. Removed the temporary staging schema after verification.
+- Hosted historical verification: 27/27 PASS. Confirmed 3,625 external records, 3,500 attributed leads, 2,800 registrants, 2,050 verified attendees, 1,925 attributed attendees, 125 walk-ins, ₹274,000 spend, ₹133.66 CPA, and 1,430 / 1,345 / 725 Day 1, Day 2 and both-day attendees.
+- Public aggregate API returns the verified numbers. Raw history is denied through PostgREST to anonymous and signed-in users. Unauthenticated planning access and Edge requests are denied. Rolled-back SQL tests passed for session isolation, portfolio cap, and proposal permission. Live Edge approval and rejection passed against private synthetic fixtures, including repeated confirmation and cross-session refusal.
+- Configured the existing frontend with an ignored .env.local containing only browser-safe Supabase configuration. Browser verified all seven modules, responsive width, live data responses, campaign allocations, experiment labelling and task persistence. No browser exceptions or failed Supabase requests in the passing run.
+- Copilot Edge Function deployed with safe fallback. Gemini-generated answers are pending the server-side GEMINI_API_KEY and GEMINI_MODEL configuration. No GitHub push or Vercel publish.

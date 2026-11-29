@@ -42,12 +42,12 @@ export const Route = createFileRoute("/campaigns")({
       { title: "Campaigns — CampusFest Growth OS" },
       {
         name: "description",
-        content: "Five proposed New Delhi campaigns with RICE scores, allocations, and temporary edit controls.",
+        content: "Five proposed New Delhi campaigns with RICE scores, allocations, and private workspace edits.",
       },
       { property: "og:title", content: "Campaigns — CampusFest Growth OS" },
       {
         property: "og:description",
-        content: "Five proposed New Delhi campaigns with RICE scores, allocations, and temporary edit controls.",
+        content: "Five proposed New Delhi campaigns with RICE scores, allocations, and private workspace edits.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -185,7 +185,7 @@ function CampaignsPage() {
         <CardHeader>
           <CardTitle className="text-base">Proposed Campaign Portfolio</CardTitle>
           <CardDescription>
-            Edits are stored in temporary browser state until PostgreSQL persistence is connected.
+            Budget, owner and status edits are saved to your private planning workspace.
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -219,8 +219,8 @@ function CampaignsPage() {
                   <TableCell>
                     <div className="font-medium">{c.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      {c.targetSegment} Â· {c.owner}
-                      {c.conditionalNote ? ` Â· ${c.conditionalNote}` : ""}
+                      {c.targetSegment} · {c.owner}
+                      {c.conditionalNote ? ` · ${c.conditionalNote}` : ""}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -260,7 +260,7 @@ function CampaignsPage() {
           <DialogHeader>
             <DialogTitle>Edit Campaign Assumption</DialogTitle>
             <DialogDescription>
-              Temporary local edit for planning exploration. Changes reset on page reload.
+              Edit the allocation, owner or status in your workspace. Strategy forecasts remain read-only.
             </DialogDescription>
           </DialogHeader>
           {editing ? (
@@ -269,6 +269,7 @@ function CampaignsPage() {
                 <Label htmlFor="cmp-name">Campaign Name</Label>
                 <Input
                   id="cmp-name"
+                  readOnly
                   value={editing.name}
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                   required
@@ -292,6 +293,7 @@ function CampaignsPage() {
                   <Label htmlFor="cmp-uplift">Net Uplift (Seats)</Label>
                   <Input
                     id="cmp-uplift"
+                  readOnly
                     type="number"
                     min={0}
                     value={editing.netIncrementalAttendance}
@@ -310,6 +312,7 @@ function CampaignsPage() {
                   <Label htmlFor="cmp-rice">RICE Score</Label>
                   <Input
                     id="cmp-rice"
+                  readOnly
                     type="number"
                     step="0.1"
                     min={0}
@@ -342,7 +345,7 @@ function CampaignsPage() {
                 <Button type="button" variant="outline" onClick={() => setEditing(null)}>
                   Cancel
                 </Button>
-                <Button type="submit">Save Temporary Edit</Button>
+                <Button type="submit">Save Campaign</Button>
               </DialogFooter>
             </form>
           ) : null}

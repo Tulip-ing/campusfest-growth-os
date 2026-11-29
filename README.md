@@ -30,3 +30,13 @@ On Vercel, add only the Vite public Supabase values and build the project. The V
 - `node tests/backend/postgres.mjs <private-historical-csv-directory>`
 
 The PostgreSQL harness loads the supplied migrations into an isolated local instance, imports the CSVs, runs the historical assertions and checks session isolation and repeat approvals. It does not change Supabase.
+
+## Linked Supabase status
+
+Project `qgzbhqksreftpyttptyg` has all four migrations applied. The private historical import is complete. The hosted verification returned 27 PASS results, and the temporary import staging schema was removed. Historical data is already present. The import refuses an existing load.
+
+For this import, the management API rejected the single SQL file due to request size. The successful retry used private batches with a receipt per batch, then loaded and verified all historical tables in one transaction. The checked-in PowerShell psql script is available for a private direct connection.
+
+The Copilot Edge Function is deployed. Its unauthenticated request rejection, unsupported-metric guard, missing-model fallback, and session-scoped proposal confirmation were tested live. Live Gemini-generated answers require the project's server-side `GEMINI_API_KEY` and `GEMINI_MODEL` secrets.
+
+Live browser verification covered executive figures and date changes, the analytics chart, campaign budget persistence, the planner, simulated experiment decisions, task creation and reload, Copilot, and mobile viewport width. Supabase API and PostgreSQL tests separately checked unauthenticated access, session isolation, the budget cap, and repeated approvals.

@@ -142,7 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 {mode === "planning_delhi"
                   ? "Planning Assumptions"
-                  : "No Historical Data Imported"}
+                  : "SOURCE · CampusFest 2025"}
               </Badge>
 
               <Select value={mode} onValueChange={(v) => setMode(v as WorkspaceMode)}>
