@@ -35,3 +35,12 @@
 - Public aggregate API returns the verified numbers. Raw history is denied through PostgREST to anonymous and signed-in users. Unauthenticated planning access and Edge requests are denied. Rolled-back SQL tests passed for session isolation, portfolio cap, and proposal permission. Live Edge approval and rejection passed against private synthetic fixtures, including repeated confirmation and cross-session refusal.
 - Configured the existing frontend with an ignored .env.local containing only browser-safe Supabase configuration. Browser verified all seven modules, responsive width, live data responses, campaign allocations, experiment labelling and task persistence. No browser exceptions or failed Supabase requests in the passing run.
 - Copilot Edge Function deployed with safe fallback. Gemini-generated answers are pending the server-side GEMINI_API_KEY and GEMINI_MODEL configuration. No GitHub push or Vercel publish.
+
+## Gemini and release verification
+
+- With the configured credential, the primary Gemini model returned HTTP 503 during live tests. Added `gemini-3.5-flash-lite` as the optional Supabase secret for provider failover and kept the configured primary.
+- Hardened the Edge Function against provider timeouts, quota and configuration errors. The browser keeps chat context scoped to its selected workspace.
+- Verified genuine Gemini responses using get_historical_summary, get_plan_overview and get_funnel_by_campaign. Confirmed the historical totals and 4,000/6,000 forecast comparison. The Gemini campaign answer matched the approved live API for both channels and separated first-touch attribution from causation.
+- Verified two genuine Gemini-generated proposals. Their actions did not execute before approval. Confirming twice created one task, rejection created none, and a different session could neither approve the proposal nor see the task.
+- Production Vercel-targeted build, TypeScript and the seven frontend tests passed. The local Git history and built browser assets had no credential-pattern matches. No private workbook, raw attendee CSV, environment file or Supabase link state is tracked.
+- Prepared the release locally. GitHub push and Vercel publication are pending owner approval.

@@ -37,6 +37,13 @@ Project `qgzbhqksreftpyttptyg` has all four migrations applied. The private hist
 
 For this import, the management API rejected the single SQL file due to request size. The successful retry used private batches with a receipt per batch, then loaded and verified all historical tables in one transaction. The checked-in PowerShell psql script is available for a private direct connection.
 
-The Copilot Edge Function is deployed. Its unauthenticated request rejection, unsupported-metric guard, missing-model fallback, and session-scoped proposal confirmation were tested live. Live Gemini-generated answers require the project's server-side `GEMINI_API_KEY` and `GEMINI_MODEL` secrets.
+The Copilot Edge Function is deployed. Its unauthenticated request rejection, unsupported-metric guard, missing-model fallback, and session-scoped proposal confirmation were tested live. The project now has the server-side `GEMINI_API_KEY` and `GEMINI_MODEL` secrets configured. Its primary returned HTTP 503 during verification. `GEMINI_FALLBACK_MODEL` is set to `gemini-3.5-flash-lite`, which produced genuine Gemini responses using live historical and planning tool data.
 
 Live browser verification covered executive figures and date changes, the analytics chart, campaign budget persistence, the planner, simulated experiment decisions, task creation and reload, Copilot, and mobile viewport width. Supabase API and PostgreSQL tests separately checked unauthenticated access, session isolation, the budget cap, and repeated approvals.
+
+## Gemini and release checks
+
+- Gemini requests have a per-attempt timeout and overall chat deadline. Transient errors can use the configured alternate model. If neither model responds, the app shows the service status and leaves planning records unchanged. Configuration errors and diagnostics avoid provider payloads and credential values.
+- Verified the historical versus New Delhi comparison through both approved tools. Verified the campaign analysis against the live first-touch aggregate API, including the recommendation, its KPI and attribution caveat. Verified that two Gemini-generated task proposals were subject to approval, rejection, duplicate protection and session isolation.
+- The Vercel build generated direct route handling. The repository and built browser assets were scanned for credential patterns. Private reference files, temporary tools and environment files remain excluded from Git.
+- A GitHub push and Vercel publication require the owner's approval.

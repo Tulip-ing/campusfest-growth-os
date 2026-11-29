@@ -70,7 +70,8 @@ Deno.serve(async (req) => {
     const asOf = /^\d{4}-\d{2}-\d{2}$/.test(body.as_of ?? "") ? body.as_of : DATA_END;
 
     const apiKey = Deno.env.get("GEMINI_API_KEY") || "";
-    const callModel = (b: any) => callGemini({ apiKey, model: Deno.env.get("GEMINI_MODEL") ?? "", fallbackModel: Deno.env.get("GEMINI_FALLBACK_MODEL") ?? undefined, body: b });
+    const deadline = Date.now() + 55_000;
+    const callModel = (b: any) => callGemini({ apiKey, model: Deno.env.get("GEMINI_MODEL") ?? "", fallbackModel: Deno.env.get("GEMINI_FALLBACK_MODEL") ?? undefined, body: b, deadline });
     const guard = matchLimits(userText).filter((limit) => mode !== "planning" || !["causality", "demographics", "unique_reach"].includes(limit.id));
     if (guard.length) return json({ text: "The available dataset cannot establish that result.", limitations: guard, proposals: [], trace: [], mode, as_of: asOf });
     try {
@@ -78,7 +79,7 @@ Deno.serve(async (req) => {
       return json({ text: result.text, proposals: result.proposals, trace: result.trace, model: result.modelUsed, mode, as_of: asOf });
     } catch (error) {
       if (!(error instanceof GeminiError)) throw error;
-      return json({ text: friendlyGeminiError(error) + " Use the historical dashboard or planning workspace for verified figures. No change was made.", proposals: [], trace: [], mode, as_of: asOf, fallback: true });
+      return json({ text: friendlyGeminiError(error) + " Use the historical dashboard or planning workspace for verified figures. No change was made.", proposals: [], trace: [], mode, as_of: asOf, fallback: true, provider_status: error.status, provider_error: error.kind });
     }
   } catch (e) {
     const status = e instanceof GeminiError ? (e.kind === "rate_limit" ? 429 : e.kind === "config" ? 500 : 502) : 500;

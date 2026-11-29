@@ -130,3 +130,26 @@ test("agent stops at the step limit instead of looping forever", async () => {
   const { r } = await run(db, "historical", Array.from({ length: 10 }, () => fc("get_targets", {})), "loop");
   assert.equal(r.steps, 6); assert.match(r.text, /step limit/);
 });
+
+test("Gemini retries a failed network connection and normalizes model resource IDs", async () => {
+  const urls: string[] = [];
+  const result = await callGemini({
+    apiKey: "private-test-value", model: " models/primary ", fallbackModel: "models/backup",
+    body: { contents: [] },
+    fetchFn: async (url, request) => {
+      urls.push(url);
+      assert.ok(request.signal);
+      if (urls.length === 1) throw new TypeError("network timeout");
+      return { ok: true, status: 200, json: async () => ({}), text: async () => "" };
+    },
+  });
+  assert.equal(result.modelUsed, "backup");
+  assert.match(urls[0]!, /\/models\/primary:generateContent$/);
+});
+
+test("Gemini configuration failures do not expose provider response details", async () => {
+  await assert.rejects(callGemini({
+    apiKey: "private-test-value", model: "primary", body: { contents: [] },
+    fetchFn: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => "private provider detail" }),
+  }), (error: unknown) => error instanceof GeminiError && error.kind === "config" && !error.message.includes("private"));
+});

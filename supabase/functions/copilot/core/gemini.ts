@@ -4,22 +4,37 @@ export class GeminiError extends Error {
   constructor(public kind: "rate_limit" | "unavailable" | "bad_request" | "blocked" | "config", public status: number, message: string) { super(message); }
 }
 export interface GeminiBody { contents: unknown[]; systemInstruction?: unknown; tools?: unknown[]; toolConfig?: unknown; generationConfig?: Record<string, unknown> }
-export type FetchFn = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ ok: boolean; status: number; json(): Promise<any>; text(): Promise<string> }>;
+export type FetchFn = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<any>; text(): Promise<string> }>;
 
-export async function callGemini(opts: { apiKey: string; model: string; fallbackModel?: string; body: GeminiBody; fetchFn?: FetchFn }): Promise<{ response: any; modelUsed: string }> {
+export async function callGemini(opts: { apiKey: string; model: string; fallbackModel?: string; body: GeminiBody; fetchFn?: FetchFn; deadline?: number }): Promise<{ response: any; modelUsed: string }> {
   const f: FetchFn = opts.fetchFn ?? (fetch as unknown as FetchFn);
-  if (!opts.apiKey) throw new GeminiError("config", 500, "GEMINI_API_KEY is not set.");
-  if (!opts.model) throw new GeminiError("config", 500, "GEMINI_MODEL is not set. Copy a model ID from Google AI Studio.");
+  if (!opts.apiKey.trim()) throw new GeminiError("config", 500, "GEMINI_API_KEY is not set.");
+  const primary = opts.model.trim().replace(/^models\//, "");
+  const fallback = opts.fallbackModel?.trim().replace(/^models\//, "");
+  if (!primary) throw new GeminiError("config", 500, "GEMINI_MODEL is not set. Copy a model ID from Google AI Studio.");
   const tryModel = async (model: string) => {
-    const res = await f(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey }, body: JSON.stringify(opts.body) });
-    if (res.ok) return await res.json();
-    const txt = (await res.text()).slice(0, 400);
+    const remaining = (opts.deadline ?? (Date.now() + 25_000)) - Date.now();
+    if (remaining <= 0) throw new GeminiError("unavailable", 504, "Request deadline exceeded.");
+    let res: Awaited<ReturnType<FetchFn>>;
+    try {
+      res = await f(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey.trim() },
+        body: JSON.stringify(opts.body),
+        signal: AbortSignal.timeout(Math.min(25_000, remaining)),
+      });
+      if (res.ok) return await res.json();
+    } catch (error) {
+      const timedOut = error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name);
+      throw new GeminiError("unavailable", timedOut ? 504 : 502, "The model connection failed or timed out.");
+    }
+    const txt = "The Gemini provider returned HTTP " + res.status;
     if (res.status === 429) throw new GeminiError("rate_limit", 429, txt);
-    if (res.status >= 500) throw new GeminiError("unavailable", res.status, txt);
+    if (res.status === 408 || res.status >= 500) throw new GeminiError("unavailable", res.status, txt);
+    if ([401, 403, 404].includes(res.status)) throw new GeminiError("config", res.status, "Check the configured Gemini key and model ID.");
     throw new GeminiError("bad_request", res.status, txt);
   };
-  const models = [opts.model, ...(opts.fallbackModel && opts.fallbackModel !== opts.model ? [opts.fallbackModel] : [])];
+  const models = [primary, ...(fallback && fallback !== primary ? [fallback] : [])];
   let last: unknown;
   for (const m of models) {
     try { return { response: await tryModel(m), modelUsed: m }; }
@@ -30,7 +45,7 @@ export async function callGemini(opts: { apiKey: string; model: string; fallback
 
 export function friendlyGeminiError(e: unknown): string {
   if (e instanceof GeminiError) {
-    if (e.kind === "rate_limit") return "The free Gemini quota is used up for now. Wait a minute and retry, or paste your own free Gemini key in Settings. The dashboard itself is unaffected.";
+    if (e.kind === "rate_limit") return "Gemini is rate-limited for this project. Retry later. The dashboard remains available.";
     if (e.kind === "unavailable") return "The Gemini service is temporarily unavailable. Please retry in a moment.";
     if (e.kind === "config") return `The copilot is not configured: ${e.message}`;
     return "The model rejected the request. Try rephrasing, or start a new conversation.";

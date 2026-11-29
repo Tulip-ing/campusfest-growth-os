@@ -3,6 +3,7 @@ import { Copy } from "lucide-react";
 import { useState } from "react";
 import { invokeCopilot, type ChatTurn, type Reply, type Proposal } from "@/lib/growth-os/copilot-api";
 import { useGrowthOs } from "@/lib/growth-os/store";
+import type { WorkspaceMode } from "@/lib/growth-os/types";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +34,10 @@ export const Route = createFileRoute("/copilot")({
 
 function CopilotPage() {
   const { mode, refreshPlanning } = useGrowthOs();
+  return <CopilotWorkspace key={mode} mode={mode} refreshPlanning={refreshPlanning} />;
+}
+
+function CopilotWorkspace({ mode, refreshPlanning }: { mode: WorkspaceMode; refreshPlanning: () => void }) {
   const [prompt, setPrompt] = useState("");
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [reply, setReply] = useState<Reply>();
