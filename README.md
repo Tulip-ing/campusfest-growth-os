@@ -3,7 +3,7 @@
 CampusFest Growth OS is the working growth center for **RISA Labs Growth APM Challenge A — Attendee Growth**. It connects a verified historical funnel to a proposed New Delhi festival plan, then gives the growth team a place to prioritize campaigns, review experiment evidence and turn decisions into tasks.
 
 - **Live application:** [CampusFest Growth OS](https://festival-funnel-studio.vercel.app)
-- **Source:** [GitHub repository](https://github.com/Tulip-ing/festival-funnel-studio) · [backend-integration branch](https://github.com/Tulip-ing/festival-funnel-studio/tree/backend-integration)
+- **Source:** [GitHub repository](https://github.com/Tulip-ing/campusfest-growth-os) · [backend-integration branch](https://github.com/Tulip-ing/campusfest-growth-os/tree/backend-integration)
 - **Stack:** React, TypeScript, Tailwind CSS, shadcn/ui, Vite, TanStack Start, Supabase Auth and PostgreSQL, Supabase Edge Functions, Gemini and Vercel.
 
 ## Table of contents
@@ -268,8 +268,8 @@ The finalized presentation governs the product decisions and strategic assumptio
 Prerequisites include Git, Node.js 22.12 or newer and npm. Backend setup also requires a Supabase account and CLI. The private PowerShell import requires the PostgreSQL `psql` client and authorized data access. Use the Supabase CLI already available locally or install it following its official instructions. [Supabase CLI setup](https://supabase.com/docs/guides/local-development/cli/getting-started)
 
 ```powershell
-git clone https://github.com/Tulip-ing/festival-funnel-studio.git
-Set-Location festival-funnel-studio
+git clone https://github.com/Tulip-ing/campusfest-growth-os.git
+Set-Location campusfest-growth-os
 git switch backend-integration
 npm.cmd ci
 Copy-Item .env.example .env.local
